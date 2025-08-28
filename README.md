@@ -1,216 +1,180 @@
-# iOS-Friendly Drawer Component
+# @try-samuel/ios-drawer-react
 
-A comprehensive, portable, iOS-friendly drawer component for React with smooth animations, gesture support, and accessibility features. Built with TypeScript and designed to work seamlessly across all platforms, with special attention to iOS Safari's unique challenges.
+A comprehensive, portable, iOS-friendly drawer component for React with smooth animations and gesture support.
 
-## ✨ Features
+## Features
 
-### 🎯 Core Features
-- **iOS-First Design**: Built specifically to handle iOS Safari's quirks and limitations
-- **Gesture Support**: Drag to open, close, and resize with velocity-based interactions
-- **Snap Points**: Support for static and dynamic breakpoints with smooth transitions
-- **Accessibility**: Full keyboard navigation, screen reader support, and focus management
-- **Responsive**: Works perfectly on all screen sizes and orientations
-- **Performant**: 60fps animations using hardware acceleration
+- 🎯 **iOS Optimized**: Built specifically for iOS Safari with proper viewport handling
+- 🎨 **Smooth Animations**: Powered by Framer Motion with spring physics
+- 👆 **Gesture Support**: Full touch gesture support with momentum scrolling
+- ♿ **Accessible**: WCAG 2.1 AA compliant with proper ARIA attributes
+- 📱 **Mobile First**: Responsive design with safe area handling
+- 🎛️ **Flexible**: Multiple snap points, directions, and customization options
+- 🔧 **TypeScript**: Full TypeScript support with comprehensive types
 
-### 📱 iOS Compatibility
-- **Viewport Handling**: Proper handling of iOS Safari's dynamic viewport
-- **Keyboard Support**: Automatic adjustment for virtual keyboard appearance
-- **Safe Areas**: Full support for notch, home indicator, and dynamic island
-- **Bounce Prevention**: Eliminates iOS rubber band scrolling issues
-- **Input Zoom Fix**: Prevents unwanted zoom when focusing inputs
+## Installation
 
-## 🚀 Installation
-
-### Method 1: NPM Package (Recommended)
 ```bash
-npm install @ios-drawer/react
+npm install @try-samuel/ios-drawer-react
+# or
+pnpm add @try-samuel/ios-drawer-react
+# or
+yarn add @try-samuel/ios-drawer-react
 ```
 
-### Method 2: Copy-Paste
-Download the complete `src` folder and copy it to your project.
+## Quick Start
 
-### Method 3: Clone Repository
-```bash
-git clone https://github.com/ios-drawer/react.git
-```
-
-## 📦 Dependencies
-
-### Peer Dependencies
-- React >=16.8.0
-- React DOM >=16.8.0
-- Framer Motion >=10.0.0
-
-### Optional Dependencies
-- clsx (for className merging)
-- tailwind-merge (for Tailwind CSS support)
-
-## 🎯 Quick Start
-
-### Basic Usage
 ```tsx
-import { Drawer, DrawerContent, DrawerTrigger, DrawerOverlay } from '@ios-drawer/react';
-import '@ios-drawer/react/styles';
+import React, { useState } from 'react';
+import { 
+  Drawer, 
+  DrawerTrigger, 
+  DrawerContent, 
+  DrawerHeader, 
+  DrawerFooter 
+} from '@try-samuel/ios-drawer-react';
 
 function App() {
+  const [isOpen, setIsOpen] = useState(false);
+
   return (
-    <Drawer>
-      <DrawerTrigger>Open Drawer</DrawerTrigger>
-      <DrawerOverlay />
+    <Drawer open={isOpen} onOpenChange={setIsOpen}>
+      <DrawerTrigger asChild>
+        <button>Open Drawer</button>
+      </DrawerTrigger>
+      
       <DrawerContent>
-        <div className="p-4">
+        <DrawerHeader>
           <h2>Drawer Title</h2>
-          <p>Your content here...</p>
+        </DrawerHeader>
+        
+        <div className="p-4">
+          <p>This is the drawer content!</p>
         </div>
+        
+        <DrawerFooter>
+          <button onClick={() => setIsOpen(false)}>Close</button>
+        </DrawerFooter>
       </DrawerContent>
     </Drawer>
   );
 }
 ```
 
-### With Snap Points
-```tsx
-<Drawer 
-  snapPoints={['25%', '50%', '75%', '90%']}
-  defaultSnapPoint={1}
->
-  <DrawerContent>
-    <DrawerHandle />
-    <div className="p-4">
-      <h2>Resizable Drawer</h2>
-    </div>
-  </DrawerContent>
-</Drawer>
-```
+## Components
 
-## 📚 API Reference
+### Drawer
+The main container component that manages the drawer state and behavior.
 
-### Drawer Props
-```typescript
-interface DrawerProps {
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  direction?: 'bottom' | 'top' | 'left' | 'right';
-  snapPoints?: (number | string)[];
-  defaultSnapPoint?: number;
-  dismissible?: boolean;
-  closeOnOutsideClick?: boolean;
-  modal?: boolean;
-  // ... more props
-}
-```
-
-## 🎨 Styling
-
-### CSS Import
-```javascript
-import '@ios-drawer/react/styles';
-```
-
-### Tailwind Integration
-```tsx
-<DrawerContent className="bg-white dark:bg-gray-900 rounded-t-xl">
-  <DrawerHeader className="text-center border-b">
-    <h2 className="text-xl font-semibold">Custom Drawer</h2>
-  </DrawerHeader>
-</DrawerContent>
-```
-
-## 📱 iOS-Specific Features
-
-### Keyboard Handling
-```tsx
-import { useKeyboardHeight } from '@ios-drawer/react';
-
-function KeyboardAwareDrawer() {
-  const { keyboardHeight } = useKeyboardHeight();
-  
-  return (
-    <DrawerContent style={{ paddingBottom: keyboardHeight }}>
-      {/* Content */}
-    </DrawerContent>
-  );
-}
-```
-
-### Safe Area Support
-```tsx
-<DrawerContent className="pb-safe pt-safe">
-  {/* Content respects safe areas */}
-</DrawerContent>
-```
-
-## 🎯 Advanced Examples
-
-### Form Drawer
-```tsx
-function FormDrawer() {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <Drawer open={open} onOpenChange={setOpen} handleKeyboard>
-      <DrawerContent>
-        <form className="flex-1 flex flex-col">
-          <div className="flex-1 overflow-y-auto p-4">
-            <input type="text" placeholder="Name" />
-            {/* More fields */}
-          </div>
-          <DrawerFooter>
-            <button type="submit">Save</button>
-          </DrawerFooter>
-        </form>
-      </DrawerContent>
-    </Drawer>
-  );
-}
-```
-
-## ♿ Accessibility
-
-- Full keyboard navigation support
-- Screen reader compatibility
-- Automatic focus management
-- WCAG 2.1 AA compliant
-
-## 🔧 Advanced Configuration
-
-### Custom Physics
 ```tsx
 <Drawer
-  springConfig={{ stiffness: 400, damping: 30 }}
-  animationDuration={250}
+  open={isOpen}
+  onOpenChange={setIsOpen}
+  direction="bottom"
+  snapPoints={["25%", "50%", "90%"]}
+  defaultSnapPoint={1}
+  dismissible={true}
+  modal={true}
 >
-  {/* Ultra-responsive drawer */}
+  {/* Drawer content */}
 </Drawer>
 ```
 
-## 🐛 Troubleshooting
+### DrawerTrigger
+The component that triggers the drawer to open.
 
-### iOS Safari Input Zoom
-```css
-input, textarea, select {
-  font-size: 16px !important;
-}
-```
-
-### Keyboard Detection
 ```tsx
-<Drawer handleKeyboard={true}>
-  {/* Explicit keyboard handling */}
-</Drawer>
+<DrawerTrigger asChild>
+  <button>Open Drawer</button>
+</DrawerTrigger>
 ```
 
-## 📄 License
+### DrawerContent
+The main content area of the drawer.
 
-MIT License
+```tsx
+<DrawerContent scrollable={true}>
+  {/* Your content */}
+</DrawerContent>
+```
 
-## 🙏 Acknowledgments
+### DrawerHeader
+The header section of the drawer.
 
-- Inspired by Vaul for API design
-- Framer Motion for animations
-- React community for feedback
+```tsx
+<DrawerHeader>
+  <h2>Title</h2>
+  <p>Subtitle</p>
+</DrawerHeader>
+```
 
----
+### DrawerFooter
+The footer section of the drawer.
 
-**Made with ❤️ for the React community**
+```tsx
+<DrawerFooter>
+  <button>Action 1</button>
+  <button>Action 2</button>
+</DrawerFooter>
+```
+
+### DrawerHandle
+A draggable handle for resizing the drawer.
+
+```tsx
+<DrawerHandle showHandle={true} />
+```
+
+## Props
+
+### Drawer Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `open` | `boolean` | - | Controls whether the drawer is open |
+| `onOpenChange` | `(open: boolean) => void` | - | Callback when open state changes |
+| `direction` | `'bottom' \| 'top' \| 'left' \| 'right'` | `'bottom'` | Direction the drawer opens from |
+| `snapPoints` | `SnapPoint[]` | `['25%', '50%', '90%']` | Available snap points |
+| `defaultSnapPoint` | `number` | `0` | Default snap point index |
+| `dismissible` | `boolean` | `true` | Whether the drawer can be dismissed |
+| `modal` | `boolean` | `true` | Whether the drawer is modal |
+| `closeOnOutsideClick` | `boolean` | `true` | Close on outside click |
+| `closeOnEscape` | `boolean` | `true` | Close on escape key |
+| `onSnap` | `(point: number, index: number) => void` | - | Callback when snapping to a point |
+| `onDrag` | `(position: number, percentage: number) => void` | - | Callback during drag |
+
+## Styling
+
+The library uses Tailwind CSS classes. Make sure your project has Tailwind CSS configured, or override styles using the `className` prop.
+
+### Custom Styling
+
+```tsx
+<DrawerContent className="bg-blue-500 text-white">
+  {/* Custom styled content */}
+</DrawerContent>
+```
+
+## iOS Specific Features
+
+- **Safe Area Handling**: Automatically respects iOS safe areas
+- **Viewport Management**: Handles dynamic viewport changes
+- **Keyboard Handling**: Responds to keyboard appearance/disappearance
+- **Bounce Prevention**: Prevents iOS bounce scrolling
+- **Touch Optimization**: Optimized for iOS touch interactions
+
+## Browser Support
+
+- iOS Safari 12+
+- Chrome 60+
+- Firefox 55+
+- Safari 12+
+- Edge 79+
+
+## License
+
+MIT
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback } from "react";
 import {
   getFocusableElements,
   getFirstFocusableElement,
@@ -7,8 +7,8 @@ import {
   storePreviousFocus,
   restorePreviousFocus,
   setInitialFocus,
-  createFocusGuard
-} from '../lib/drawer-accessibility';
+  createFocusGuard,
+} from "../lib/drawer-accessibility";
 
 export interface UseFocusLockOptions {
   enabled?: boolean;
@@ -18,7 +18,7 @@ export interface UseFocusLockOptions {
 }
 
 export interface UseFocusLockReturn {
-  lockRef: React.RefObject<HTMLElement>;
+  lockRef: React.RefObject<HTMLDivElement>;
   setFocusLock: (enabled: boolean) => void;
   focusFirst: () => void;
   focusLast: () => void;
@@ -30,11 +30,14 @@ export function useFocusLock({
   enabled = true,
   autoFocus = true,
   restoreFocus = true,
-  onEscape
+  onEscape,
 }: UseFocusLockOptions = {}): UseFocusLockReturn {
-  const lockRef = useRef<HTMLElement>(null);
+  const lockRef = useRef<HTMLDivElement>(null);
   const previousActiveElement = useRef<Element | null>(null);
-  const focusGuards = useRef<{ before: HTMLElement; after: HTMLElement } | null>(null);
+  const focusGuards = useRef<{
+    before: HTMLElement;
+    after: HTMLElement;
+  } | null>(null);
 
   // Store the element that had focus before enabling the lock
   const storeFocus = useCallback(() => {
@@ -48,7 +51,10 @@ export function useFocusLock({
   const restoreFocusToStored = useCallback(() => {
     if (restoreFocus) {
       restorePreviousFocus();
-      if (previousActiveElement.current && previousActiveElement.current instanceof HTMLElement) {
+      if (
+        previousActiveElement.current &&
+        previousActiveElement.current instanceof HTMLElement
+      ) {
         previousActiveElement.current.focus();
       }
       previousActiveElement.current = null;
@@ -76,7 +82,7 @@ export function useFocusLock({
   // Get the index of the currently focused element
   const getCurrentFocusIndex = useCallback((): number => {
     if (!lockRef.current || !document.activeElement) return -1;
-    
+
     const focusableElements = getFocusableElements(lockRef.current);
     return focusableElements.indexOf(document.activeElement as any);
   }, []);
@@ -84,7 +90,7 @@ export function useFocusLock({
   // Focus element by index
   const focusByIndex = useCallback((index: number) => {
     if (!lockRef.current) return;
-    
+
     const focusableElements = getFocusableElements(lockRef.current);
     if (index >= 0 && index < focusableElements.length) {
       focusableElements[index].focus();
@@ -98,11 +104,11 @@ export function useFocusLock({
     const beforeGuard = createFocusGuard();
     const afterGuard = createFocusGuard();
 
-    beforeGuard.addEventListener('focus', () => {
+    beforeGuard.addEventListener("focus", () => {
       focusLast();
     });
 
-    afterGuard.addEventListener('focus', () => {
+    afterGuard.addEventListener("focus", () => {
       focusFirst();
     });
 
@@ -118,11 +124,11 @@ export function useFocusLock({
     if (!focusGuards.current) return;
 
     const { before, after } = focusGuards.current;
-    
+
     if (before.parentNode) {
       before.parentNode.removeChild(before);
     }
-    
+
     if (after.parentNode) {
       after.parentNode.removeChild(after);
     }
@@ -131,64 +137,76 @@ export function useFocusLock({
   }, []);
 
   // Handle keyboard events
-  const handleKeyDown = useCallback((event: KeyboardEvent) => {
-    if (!enabled || !lockRef.current) return;
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      if (!enabled || !lockRef.current) return;
 
-    switch (event.key) {
-      case 'Escape':
-        if (onEscape) {
-          event.preventDefault();
-          onEscape();
-        }
-        break;
-        
-      case 'Tab':
-        trapFocus(event, lockRef.current);
-        break;
-        
-      case 'Home':
-        if (event.ctrlKey || event.metaKey) {
-          event.preventDefault();
-          focusFirst();
-        }
-        break;
-        
-      case 'End':
-        if (event.ctrlKey || event.metaKey) {
-          event.preventDefault();
-          focusLast();
-        }
-        break;
-    }
-  }, [enabled, onEscape, focusFirst, focusLast]);
+      switch (event.key) {
+        case "Escape":
+          if (onEscape) {
+            event.preventDefault();
+            onEscape();
+          }
+          break;
+
+        case "Tab":
+          trapFocus(event, lockRef.current);
+          break;
+
+        case "Home":
+          if (event.ctrlKey || event.metaKey) {
+            event.preventDefault();
+            focusFirst();
+          }
+          break;
+
+        case "End":
+          if (event.ctrlKey || event.metaKey) {
+            event.preventDefault();
+            focusLast();
+          }
+          break;
+      }
+    },
+    [enabled, onEscape, focusFirst, focusLast]
+  );
 
   // Set focus lock state
-  const setFocusLock = useCallback((lockEnabled: boolean) => {
-    if (lockEnabled) {
-      storeFocus();
-      createAndInsertFocusGuards();
-      
-      if (autoFocus && lockRef.current) {
-        setInitialFocus(lockRef.current);
+  const setFocusLock = useCallback(
+    (lockEnabled: boolean) => {
+      if (lockEnabled) {
+        storeFocus();
+        createAndInsertFocusGuards();
+
+        if (autoFocus && lockRef.current) {
+          setInitialFocus(lockRef.current);
+        }
+      } else {
+        removeFocusGuards();
+        restoreFocusToStored();
       }
-    } else {
-      removeFocusGuards();
-      restoreFocusToStored();
-    }
-  }, [storeFocus, createAndInsertFocusGuards, removeFocusGuards, restoreFocusToStored, autoFocus]);
+    },
+    [
+      storeFocus,
+      createAndInsertFocusGuards,
+      removeFocusGuards,
+      restoreFocusToStored,
+      autoFocus,
+    ]
+  );
 
   // Set up keyboard event listener
   useEffect(() => {
     if (enabled) {
-      document.addEventListener('keydown', handleKeyDown);
-      return () => document.removeEventListener('keydown', handleKeyDown);
+      document.addEventListener("keydown", handleKeyDown);
+      return () => document.removeEventListener("keydown", handleKeyDown);
     }
   }, [enabled, handleKeyDown]);
 
   // Enable/disable focus lock based on enabled prop
   useEffect(() => {
     setFocusLock(enabled);
-    
+
     return () => {
       if (enabled) {
         setFocusLock(false);
@@ -212,12 +230,14 @@ export function useFocusLock({
     focusFirst,
     focusLast,
     getCurrentFocusIndex,
-    focusByIndex
+    focusByIndex,
   };
 }
 
 // Hook for managing focus within a specific container
-export function useContainerFocus(containerRef: React.RefObject<HTMLElement>) {
+export function useContainerFocus(
+  containerRef: React.RefObject<HTMLDivElement>
+) {
   const containsFocus = useCallback((): boolean => {
     if (!containerRef.current || !document.activeElement) return false;
     return containerRef.current.contains(document.activeElement);
@@ -225,7 +245,7 @@ export function useContainerFocus(containerRef: React.RefObject<HTMLElement>) {
 
   const moveFocusInside = useCallback(() => {
     if (!containerRef.current) return;
-    
+
     if (!containsFocus()) {
       const firstFocusable = getFirstFocusableElement(containerRef.current);
       if (firstFocusable) {
@@ -243,7 +263,7 @@ export function useContainerFocus(containerRef: React.RefObject<HTMLElement>) {
   return {
     containsFocus,
     moveFocusInside,
-    moveFocusOutside
+    moveFocusOutside,
   };
 }
 
@@ -256,7 +276,10 @@ export function useFocusRestore() {
   }, []);
 
   const restoreFocus = useCallback(() => {
-    if (previousFocus.current && document.body.contains(previousFocus.current)) {
+    if (
+      previousFocus.current &&
+      document.body.contains(previousFocus.current)
+    ) {
       previousFocus.current.focus();
     }
     previousFocus.current = null;
@@ -264,7 +287,7 @@ export function useFocusRestore() {
 
   return {
     saveFocus,
-    restoreFocus
+    restoreFocus,
   };
 }
 
@@ -322,6 +345,6 @@ export function useFocusHistory() {
     goForward,
     clearHistory,
     canGoBack: currentIndex.current > 0,
-    canGoForward: currentIndex.current < focusHistory.current.length - 1
+    canGoForward: currentIndex.current < focusHistory.current.length - 1,
   };
 }

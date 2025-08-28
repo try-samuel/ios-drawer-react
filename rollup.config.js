@@ -1,49 +1,56 @@
-import resolve from '@rollup/plugin-node-resolve';
-import commonjs from '@rollup/plugin-commonjs';
-import typescript from 'rollup-plugin-typescript2';
-import postcss from 'rollup-plugin-postcss';
-import { terser } from 'rollup-plugin-terser';
-import peerDepsExternal from 'rollup-plugin-peer-deps-external';
+import resolve from "@rollup/plugin-node-resolve";
+import commonjs from "@rollup/plugin-commonjs";
+import typescript from "rollup-plugin-typescript2";
+import postcss from "rollup-plugin-postcss";
+import terser from "@rollup/plugin-terser";
+import peerDepsExternal from "rollup-plugin-peer-deps-external";
+import { readFileSync } from "fs";
 
-const packageJson = require('./package.json');
+const packageJson = JSON.parse(readFileSync("./package.json", "utf8"));
 
 export default {
-  input: 'src/index.ts',
+  input: "src/index.ts",
   output: [
     {
       file: packageJson.main,
-      format: 'cjs',
+      format: "cjs",
       sourcemap: true,
-      name: 'ios-drawer-react'
+      name: "ios-drawer-react",
     },
     {
       file: packageJson.module,
-      format: 'esm',
-      sourcemap: true
-    }
+      format: "esm",
+      sourcemap: true,
+    },
   ],
   plugins: [
     peerDepsExternal(),
     resolve({
       browser: true,
-      preferBuiltins: false
+      preferBuiltins: false,
     }),
     commonjs(),
     typescript({
-      rollupCommonJSResolveHack: true,
       clean: true,
-      exclude: ['**/*.test.tsx', '**/*.test.ts', '**/*.stories.tsx']
+      exclude: [
+        "**/*.test.tsx",
+        "**/*.test.ts",
+        "**/*.stories.tsx",
+      ],
     }),
     postcss({
       extract: true,
       minimize: true,
       use: [
-        ['sass', {
-          includePaths: ['./src/styles']
-        }]
-      ]
+        [
+          "sass",
+          {
+            includePaths: ["./src/styles"],
+          },
+        ],
+      ],
     }),
-    terser()
+    terser(),
   ],
-  external: ['react', 'react-dom', 'framer-motion']
+  external: ["react", "react-dom", "framer-motion"],
 };

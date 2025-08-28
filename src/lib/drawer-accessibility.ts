@@ -10,31 +10,35 @@ export interface FocusableElement extends HTMLElement {
 /**
  * Get all focusable elements within a container
  */
-export function getFocusableElements(container: HTMLElement): FocusableElement[] {
+export function getFocusableElements(
+  container: HTMLElement
+): FocusableElement[] {
   const focusableSelectors = [
-    'button:not([disabled])',
-    'input:not([disabled])',
-    'select:not([disabled])',
-    'textarea:not([disabled])',
-    'a[href]',
-    'area[href]',
-    'summary',
+    "button:not([disabled])",
+    "input:not([disabled])",
+    "select:not([disabled])",
+    "textarea:not([disabled])",
+    "a[href]",
+    "area[href]",
+    "summary",
     '[tabindex]:not([tabindex="-1"])',
     '[contenteditable="true"]',
-    'audio[controls]',
-    'video[controls]',
-    'iframe'
-  ].join(', ');
+    "audio[controls]",
+    "video[controls]",
+    "iframe",
+  ].join(", ");
 
-  const elements = Array.from(container.querySelectorAll(focusableSelectors)) as FocusableElement[];
-  
-  return elements.filter(element => {
+  const elements = Array.from(
+    container.querySelectorAll(focusableSelectors)
+  ) as FocusableElement[];
+
+  return elements.filter((element) => {
     // Check if element is actually visible and focusable
     const style = window.getComputedStyle(element);
     return (
-      style.display !== 'none' &&
-      style.visibility !== 'hidden' &&
-      !element.hasAttribute('hidden') &&
+      style.display !== "none" &&
+      style.visibility !== "hidden" &&
+      !element.hasAttribute("hidden") &&
       element.offsetParent !== null
     );
   });
@@ -43,7 +47,9 @@ export function getFocusableElements(container: HTMLElement): FocusableElement[]
 /**
  * Get the first focusable element
  */
-export function getFirstFocusableElement(container: HTMLElement): FocusableElement | null {
+export function getFirstFocusableElement(
+  container: HTMLElement
+): FocusableElement | null {
   const focusableElements = getFocusableElements(container);
   return focusableElements[0] || null;
 }
@@ -51,7 +57,9 @@ export function getFirstFocusableElement(container: HTMLElement): FocusableEleme
 /**
  * Get the last focusable element
  */
-export function getLastFocusableElement(container: HTMLElement): FocusableElement | null {
+export function getLastFocusableElement(
+  container: HTMLElement
+): FocusableElement | null {
   const focusableElements = getFocusableElements(container);
   return focusableElements[focusableElements.length - 1] || null;
 }
@@ -60,10 +68,10 @@ export function getLastFocusableElement(container: HTMLElement): FocusableElemen
  * Trap focus within a container
  */
 export function trapFocus(event: KeyboardEvent, container: HTMLElement): void {
-  if (event.key !== 'Tab') return;
+  if (event.key !== "Tab") return;
 
   const focusableElements = getFocusableElements(container);
-  
+
   if (focusableElements.length === 0) {
     event.preventDefault();
     return;
@@ -130,23 +138,26 @@ export function setInitialFocus(container: HTMLElement): void {
 /**
  * Generate unique ID for accessibility
  */
-export function generateId(prefix: string = 'drawer'): string {
+export function generateId(prefix: string = "drawer"): string {
   return `${prefix}-${Math.random().toString(36).substr(2, 9)}`;
 }
 
 /**
  * Announce to screen readers
  */
-export function announceToScreenReader(message: string, priority: 'polite' | 'assertive' = 'polite'): void {
-  const announcer = document.createElement('div');
-  announcer.setAttribute('aria-live', priority);
-  announcer.setAttribute('aria-atomic', 'true');
-  announcer.setAttribute('class', 'sr-only');
-  announcer.style.position = 'absolute';
-  announcer.style.left = '-10000px';
-  announcer.style.width = '1px';
-  announcer.style.height = '1px';
-  announcer.style.overflow = 'hidden';
+export function announceToScreenReader(
+  message: string,
+  priority: "polite" | "assertive" = "polite"
+): void {
+  const announcer = document.createElement("div");
+  announcer.setAttribute("aria-live", priority);
+  announcer.setAttribute("aria-atomic", "true");
+  announcer.setAttribute("class", "sr-only");
+  announcer.style.position = "absolute";
+  announcer.style.left = "-10000px";
+  announcer.style.width = "1px";
+  announcer.style.height = "1px";
+  announcer.style.overflow = "hidden";
 
   document.body.appendChild(announcer);
   announcer.textContent = message;
@@ -161,7 +172,7 @@ export function announceToScreenReader(message: string, priority: 'polite' | 'as
  * Check if reduced motion is preferred
  */
 export function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /**
@@ -169,11 +180,11 @@ export function prefersReducedMotion(): boolean {
  */
 export function getDrawerAriaAttributes(isOpen: boolean, id: string) {
   return {
-    'role': 'dialog',
-    'aria-modal': 'true',
-    'aria-hidden': !isOpen,
-    'aria-describedby': `${id}-content`,
-    'tabIndex': -1
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-hidden": !isOpen,
+    "aria-describedby": `${id}-content`,
+    tabIndex: -1,
   };
 }
 
@@ -182,9 +193,9 @@ export function getDrawerAriaAttributes(isOpen: boolean, id: string) {
  */
 export function getTriggerAriaAttributes(isOpen: boolean, drawerId: string) {
   return {
-    'aria-expanded': isOpen,
-    'aria-controls': drawerId,
-    'aria-haspopup': 'dialog'
+    "aria-expanded": isOpen,
+    "aria-controls": drawerId,
+    "aria-haspopup": "dialog" as const,
   };
 }
 
@@ -193,7 +204,7 @@ export function getTriggerAriaAttributes(isOpen: boolean, drawerId: string) {
  */
 export function getOverlayAriaAttributes() {
   return {
-    'aria-hidden': 'true'
+    "aria-hidden": "true",
   };
 }
 
@@ -206,24 +217,24 @@ export function handleKeyboardNavigation(
   onClose?: () => void
 ): void {
   switch (event.key) {
-    case 'Escape':
+    case "Escape":
       if (onClose) {
         event.preventDefault();
         onClose();
       }
       break;
-      
-    case 'Tab':
+
+    case "Tab":
       trapFocus(event, container);
       break;
-      
-    case 'Home':
+
+    case "Home":
       event.preventDefault();
       const firstElement = getFirstFocusableElement(container);
       if (firstElement) firstElement.focus();
       break;
-      
-    case 'End':
+
+    case "End":
       event.preventDefault();
       const lastElement = getLastFocusableElement(container);
       if (lastElement) lastElement.focus();
@@ -235,12 +246,12 @@ export function handleKeyboardNavigation(
  * Create a focus guard element
  */
 export function createFocusGuard(): HTMLElement {
-  const guard = document.createElement('div');
-  guard.setAttribute('tabindex', '0');
-  guard.setAttribute('aria-hidden', 'true');
-  guard.style.position = 'fixed';
-  guard.style.opacity = '0';
-  guard.style.pointerEvents = 'none';
+  const guard = document.createElement("div");
+  guard.setAttribute("tabindex", "0");
+  guard.setAttribute("aria-hidden", "true");
+  guard.style.position = "fixed";
+  guard.style.opacity = "0";
+  guard.style.pointerEvents = "none";
   return guard;
 }
 
@@ -248,16 +259,16 @@ export function createFocusGuard(): HTMLElement {
  * Disable scrolling on background elements
  */
 export function disableBackgroundScroll(): void {
-  document.body.style.overflow = 'hidden';
-  document.documentElement.style.overflow = 'hidden';
+  document.body.style.overflow = "hidden";
+  document.documentElement.style.overflow = "hidden";
 }
 
 /**
  * Re-enable scrolling on background elements
  */
 export function enableBackgroundScroll(): void {
-  document.body.style.overflow = '';
-  document.documentElement.style.overflow = '';
+  document.body.style.overflow = "";
+  document.documentElement.style.overflow = "";
 }
 
 export const drawerAccessibility = {
@@ -277,7 +288,7 @@ export const drawerAccessibility = {
   handleKeyboardNavigation,
   createFocusGuard,
   disableBackgroundScroll,
-  enableBackgroundScroll
+  enableBackgroundScroll,
 };
 
 export default drawerAccessibility;

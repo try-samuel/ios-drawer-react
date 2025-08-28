@@ -1,7 +1,12 @@
-import { useCallback, useRef } from 'react';
-import { useSpring, useMotionValue, useTransform, animate } from 'framer-motion';
-import { drawerPhysics, SpringConfig } from '../lib/drawer-physics';
-import { DrawerDirection } from '../types';
+import { useCallback, useRef } from "react";
+import {
+  useSpring,
+  useMotionValue,
+  useTransform,
+  animate as framerAnimate,
+} from "framer-motion";
+import { drawerPhysics, SpringConfig } from "../lib/drawer-physics";
+import { DrawerDirection } from "../types";
 
 export interface UseDrawerAnimationProps {
   direction: DrawerDirection;
@@ -18,7 +23,10 @@ export interface UseDrawerAnimationReturn {
   position: any; // MotionValue<number>
   opacity: any; // MotionValue<number>
   scale: any; // MotionValue<number>
-  animateToPosition: (targetPosition: number, options?: { duration?: number; ease?: string }) => Promise<void>;
+  animateToPosition: (
+    targetPosition: number,
+    options?: { duration?: number; ease?: string }
+  ) => Promise<void>;
   animateToSnapPoint: (snapPointIndex: number) => Promise<void>;
   setPosition: (position: number) => void;
   getPosition: () => number;
@@ -34,13 +42,13 @@ export function useDrawerAnimation({
   isDragging,
   animationDuration = 300,
   springConfig = drawerPhysics.smooth,
-  onAnimationComplete
+  onAnimationComplete,
 }: UseDrawerAnimationProps): UseDrawerAnimationReturn {
   const position = useMotionValue(currentSnapPoint);
   const animationRef = useRef<any>(null);
-  
-  const isVertical = direction === 'top' || direction === 'bottom';
-  const isReversed = direction === 'top' || direction === 'left';
+
+  const isVertical = direction === "top" || direction === "bottom";
+  const isReversed = direction === "top" || direction === "left";
 
   // Create opacity based on position and open state
   const opacity = useTransform(
@@ -65,45 +73,51 @@ export function useDrawerAnimation({
   }, []);
 
   // Animate to a specific position
-  const animateToPosition = useCallback(async (
-    targetPosition: number,
-    options: { duration?: number; ease?: string } = {}
-  ): Promise<void> => {
-    stopAnimation();
+  const animateToPosition = useCallback(
+    async (
+      targetPosition: number,
+      options: { duration?: number; ease?: string } = {}
+    ): Promise<void> => {
+      stopAnimation();
 
-    const {
-      duration = animationDuration,
-      ease = 'easeOut'
-    } = options;
+      const { duration = animationDuration, ease = "easeOut" } = options;
 
-    return new Promise((resolve) => {
-      animationRef.current = animate(position, targetPosition, {
-        duration: duration / 1000, // Convert to seconds
-        ease,
-        onComplete: () => {
-          animationRef.current = null;
-          onAnimationComplete?.();
-          resolve();
-        }
+      return new Promise((resolve) => {
+        animationRef.current = framerAnimate(position, targetPosition, {
+          duration: duration / 1000, // Convert to seconds
+          ease: ease as any,
+          onComplete: () => {
+            animationRef.current = null;
+            onAnimationComplete?.();
+            resolve();
+          },
+        });
       });
-    });
-  }, [position, animationDuration, stopAnimation, onAnimationComplete]);
+    },
+    [position, animationDuration, stopAnimation, onAnimationComplete]
+  );
 
   // Animate to a snap point by index
-  const animateToSnapPoint = useCallback(async (snapPointIndex: number): Promise<void> => {
-    if (snapPointIndex < 0 || snapPointIndex >= snapPoints.length) {
-      return;
-    }
+  const animateToSnapPoint = useCallback(
+    async (snapPointIndex: number): Promise<void> => {
+      if (snapPointIndex < 0 || snapPointIndex >= snapPoints.length) {
+        return;
+      }
 
-    const targetPosition = snapPoints[snapPointIndex];
-    return animateToPosition(targetPosition);
-  }, [snapPoints, animateToPosition]);
+      const targetPosition = snapPoints[snapPointIndex];
+      return animateToPosition(targetPosition);
+    },
+    [snapPoints, animateToPosition]
+  );
 
   // Set position immediately without animation
-  const setPosition = useCallback((newPosition: number) => {
-    stopAnimation();
-    position.set(newPosition);
-  }, [position, stopAnimation]);
+  const setPosition = useCallback(
+    (newPosition: number) => {
+      stopAnimation();
+      position.set(newPosition);
+    },
+    [position, stopAnimation]
+  );
 
   // Get current position value
   const getPosition = useCallback(() => {
@@ -118,26 +132,29 @@ export function useDrawerAnimation({
   }, [position, isOpen, currentSnapPoint, snapPoints, stopAnimation]);
 
   // Advanced spring animation using physics config
-  const animateWithSpring = useCallback(async (
-    targetPosition: number,
-    config: SpringConfig = springConfig
-  ): Promise<void> => {
-    stopAnimation();
+  const animateWithSpring = useCallback(
+    async (
+      targetPosition: number,
+      config: SpringConfig = springConfig
+    ): Promise<void> => {
+      stopAnimation();
 
-    return new Promise((resolve) => {
-      animationRef.current = animate(position, targetPosition, {
-        type: 'spring',
-        stiffness: config.stiffness,
-        damping: config.damping,
-        mass: config.mass,
-        onComplete: () => {
-          animationRef.current = null;
-          onAnimationComplete?.();
-          resolve();
-        }
+      return new Promise((resolve) => {
+        animationRef.current = framerAnimate(position, targetPosition, {
+          type: "spring",
+          stiffness: config.stiffness,
+          damping: config.damping,
+          mass: config.mass,
+          onComplete: () => {
+            animationRef.current = null;
+            onAnimationComplete?.();
+            resolve();
+          },
+        });
       });
-    });
-  }, [position, springConfig, stopAnimation, onAnimationComplete]);
+    },
+    [position, springConfig, stopAnimation, onAnimationComplete]
+  );
 
   // Enhanced animation methods
   const enhancedReturn = {
@@ -156,7 +173,11 @@ export function useDrawerAnimation({
     x: isVertical ? useMotionValue(0) : position,
     y: isVertical ? position : useMotionValue(0),
     // Rotation for advanced effects
-    rotate: useTransform(position, [Math.min(...snapPoints), Math.max(...snapPoints)], [0, 0]),
+    rotate: useTransform(
+      position,
+      [Math.min(...snapPoints), Math.max(...snapPoints)],
+      [0, 0]
+    ),
   };
 
   return enhancedReturn;
@@ -166,61 +187,74 @@ export function useDrawerAnimation({
 export function useCoordinatedAnimation() {
   const animations = useRef<Array<UseDrawerAnimationReturn>>([]);
 
-  const registerAnimation = useCallback((animation: UseDrawerAnimationReturn) => {
-    animations.current.push(animation);
-    return () => {
-      const index = animations.current.indexOf(animation);
-      if (index > -1) {
-        animations.current.splice(index, 1);
-      }
-    };
-  }, []);
+  const registerAnimation = useCallback(
+    (animation: UseDrawerAnimationReturn) => {
+      animations.current.push(animation);
+      return () => {
+        const index = animations.current.indexOf(animation);
+        if (index > -1) {
+          animations.current.splice(index, 1);
+        }
+      };
+    },
+    []
+  );
 
-  const animateAll = useCallback(async (
-    targetPositions: number[],
-    options?: { duration?: number; ease?: string }
-  ) => {
-    const promises = animations.current.map((animation, index) => {
-      const targetPosition = targetPositions[index] ?? animation.getPosition();
-      return animation.animateToPosition(targetPosition, options);
-    });
+  const animateAll = useCallback(
+    async (
+      targetPositions: number[],
+      options?: { duration?: number; ease?: string }
+    ) => {
+      const promises = animations.current.map((animation, index) => {
+        const targetPosition =
+          targetPositions[index] ?? animation.getPosition();
+        return animation.animateToPosition(targetPosition, options);
+      });
 
-    return Promise.all(promises);
-  }, []);
+      return Promise.all(promises);
+    },
+    []
+  );
 
   const stopAll = useCallback(() => {
-    animations.current.forEach(animation => animation.stopAnimation());
+    animations.current.forEach((animation) => animation.stopAnimation());
   }, []);
 
   const resetAll = useCallback(() => {
-    animations.current.forEach(animation => animation.resetAnimation());
+    animations.current.forEach((animation) => animation.resetAnimation());
   }, []);
 
   return {
     registerAnimation,
     animateAll,
     stopAll,
-    resetAll
+    resetAll,
   };
 }
 
 // Hook for sequence animations
 export function useSequenceAnimation() {
-  const runSequence = useCallback(async (
-    steps: Array<{
-      animation: UseDrawerAnimationReturn;
-      targetPosition: number;
-      options?: { duration?: number; ease?: string };
-      delay?: number;
-    }>
-  ) => {
-    for (const step of steps) {
-      if (step.delay) {
-        await new Promise(resolve => setTimeout(resolve, step.delay));
+  const runSequence = useCallback(
+    async (
+      steps: Array<{
+        animation: UseDrawerAnimationReturn;
+        targetPosition: number;
+        options?: { duration?: number; ease?: string };
+        delay?: number;
+      }>
+    ) => {
+      for (const step of steps) {
+        if (step.delay) {
+          await new Promise((resolve) => setTimeout(resolve, step.delay));
+        }
+        await step.animation.animateToPosition(
+          step.targetPosition,
+          step.options
+        );
       }
-      await step.animation.animateToPosition(step.targetPosition, step.options);
-    }
-  }, []);
+    },
+    []
+  );
 
   return { runSequence };
 }
@@ -231,27 +265,28 @@ export function useGestureAnimation(
   gestureVelocity: number,
   direction: DrawerDirection
 ) {
-  const isVertical = direction === 'top' || direction === 'bottom';
-  
-  const animateWithVelocity = useCallback(async (
-    targetPosition: number,
-    options?: { minDuration?: number; maxDuration?: number }
-  ) => {
-    const {
-      minDuration = 150,
-      maxDuration = 500
-    } = options || {};
+  const isVertical = direction === "top" || direction === "bottom";
 
-    // Calculate duration based on velocity
-    const velocityMagnitude = Math.abs(gestureVelocity);
-    const velocityFactor = Math.min(velocityMagnitude / 1000, 1); // Normalize to 0-1
-    const duration = maxDuration - (velocityFactor * (maxDuration - minDuration));
+  const animateWithVelocity = useCallback(
+    async (
+      targetPosition: number,
+      options?: { minDuration?: number; maxDuration?: number }
+    ) => {
+      const { minDuration = 150, maxDuration = 500 } = options || {};
 
-    return baseAnimation.animateToPosition(targetPosition, {
-      duration,
-      ease: velocityMagnitude > 500 ? 'easeOut' : 'easeInOut'
-    });
-  }, [baseAnimation, gestureVelocity]);
+      // Calculate duration based on velocity
+      const velocityMagnitude = Math.abs(gestureVelocity);
+      const velocityFactor = Math.min(velocityMagnitude / 1000, 1); // Normalize to 0-1
+      const duration =
+        maxDuration - velocityFactor * (maxDuration - minDuration);
+
+      return baseAnimation.animateToPosition(targetPosition, {
+        duration,
+        ease: velocityMagnitude > 500 ? "easeOut" : "easeInOut",
+      });
+    },
+    [baseAnimation, gestureVelocity]
+  );
 
   return { animateWithVelocity };
 }
